@@ -1,0 +1,133 @@
+{
+    "personal_info": {
+        "name": "Aayush Sikka",
+        "email": "aayushsikka27@gmail.com",
+        "phone": "+91-9211225500",
+        "location": "India",
+        "resume_path": "C:\\Users\\asikk\\Downloads\\Aayush_Sikka_CV (8).pdf"
+    },
+    "experience": {
+        "total_years": 2,
+        "current_role": "Software Engineer",
+        "level": "junior"
+    },
+    "skills": {
+        "programming_languages": [
+            "Python",
+            "JavaScript",
+            "Java",
+            "C++",
+            "TypeScript",
+            "SQL",
+            "R",
+            "Go",
+            "Kotlin",
+            "Swift"
+        ],
+        "frameworks": [
+            "React",
+            "Angular",
+            "Vue.js",
+            "Django",
+            "Flask",
+            "FastAPI",
+            "Spring Boot",
+            "Node.js",
+            "Express.js",
+            "Next.js",
+            "TensorFlow",
+            "PyTorch",
+            "Scikit-learn"
+        ],
+        "databases": [
+            "MySQL",
+            "PostgreSQL",
+            "MongoDB",
+            "Redis",
+            "Elasticsearch",
+            "Firebase",
+            "DynamoDB"
+        ],
+        "cloud": [
+            "AWS",
+            "GCP",
+            "Azure",
+            "Docker",
+            "Kubernetes"
+        ],
+        "tools": [
+            "Git",
+            "Jenkins",
+            "Jira",
+            "Postman",
+            "Linux",
+            "REST APIs",
+            "GraphQL",
+            "CI/CD"
+        ],
+        "domain_expertise": [
+            "Web Development",
+            "Backend Development",
+            "Full Stack",
+            "Data Science",
+            "Machine Learning",
+            "API Development",
+            "Microservices",
+            "System Design",
+            "DevOps"
+        ]
+    },
+    "preferences": {
+        "desired_roles": [
+            "Software Engineer",
+            "Backend Developer",
+            "Full Stack Developer",
+            "Python Developer",
+            "Data Scientist",
+            "ML Engineer",
+            "DevOps Engineer",
+            "Cloud Engineer",
+            "Frontend Developer",
+            "Java Developer",
+            "Node.js Developer",
+            "React Developer"
+        ],
+        "preferred_locations": [
+            "India",
+            "Bangalore",
+            "Hyderabad",
+            "Mumbai",
+            "Pune",
+            "Chennai",
+            "Delhi",
+            "Noida",
+            "Gurgaon",
+            "Kolkata",
+            "Remote",
+            "Work From Home"
+        ],
+        "work_type": [
+            "Remote",
+            "Hybrid",
+            "In-office"
+        ],
+        "willing_to_relocate": true
+    },
+    "deal_breakers": {
+        "no_night_shifts": false,
+        "no_contract_roles": false
+    },
+    "career_goals": {
+        "short_term": "Get a software engineering role with good growth opportunities",
+        "long_term": "Grow into a senior engineer or tech lead",
+        "learning_interests": [
+            "AI/ML",
+            "Cloud Architecture",
+            "System Design",
+            "Blockchain",
+            "Web3",
+            "Cybersecurity"
+        ]
+    },
+    "resume_summary": "Software engineer with 2 years of experience in Python, JavaScript, and Java. Built scalable web applications using Django, React, and Node.js. Experience with AWS, Docker, and microservices. Familiar with machine learning using TensorFlow and Scikit-learn. Strong in REST API development, system design, and agile workflows. Open to backend, full stack, data science, and DevOps roles across India."
+}

@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Search Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-card.excellent .value { color: #10b981; }
+        .stat-card.good .value { color: #3b82f6; }
+        .stat-card.moderate .value { color: #f59e0b; }
+        .stat-card.poor .value { color: #ef4444; }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .chart-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .jobs-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .jobs-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .job-card {
+            background: #f8fafc;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .job-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .job-card.excellent { border-left-color: #10b981; }
+        .job-card.good { border-left-color: #3b82f6; }
+        .job-card.moderate { border-left-color: #f59e0b; }
+        .job-card.poor { border-left-color: #ef4444; }
+        
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .job-title {
+            font-size: 1.3rem;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .match-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .match-badge.excellent { background: #10b981; }
+        .match-badge.good { background: #3b82f6; }
+        .match-badge.moderate { background: #f59e0b; }
+        .match-badge.poor { background: #ef4444; }
+        
+        .job-company {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .job-location {
+            color: #999;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        
+        .job-reasoning {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .pros, .cons {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .pros h4 {
+            color: #10b981;
+            margin-bottom: 10px;
+        }
+        
+        .cons h4 {
+            color: #ef4444;
+            margin-bottom: 10px;
+        }
+        
+        .pros ul, .cons ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .pros li::before {
+            content: "✓ ";
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .cons li::before {
+            content: "✗ ";
+            color: #ef4444;
+            font-weight: bold;
+        }
+        
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .filter-tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .filter-tab:hover {
+            border-color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .pros-cons { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Job Search Dashboard</h1>
+            <p>Generated on February 18, 2026 at 02:30 AM</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Jobs</h3>
+                <div class="value">10</div>
+            </div>
+            <div class="stat-card excellent">
+                <h3>Excellent Match (80+)</h3>
+                <div class="value">3</div>
+            </div>
+            <div class="stat-card good">
+                <h3>Good Match (60-79)</h3>
+                <div class="value">3</div>
+            </div>
+            <div class="stat-card moderate">
+                <h3>Moderate Match (40-59)</h3>
+                <div class="value">1</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Score</h3>
+                <div class="value">62%</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Jobs by Rating</h3>
+                <canvas id="ratingChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Jobs by Source</h3>
+                <canvas id="sourceChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Top Required Skills</h3>
+                <canvas id="skillsChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Match Score Distribution</h3>
+                <canvas id="scoreChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="jobs-section">
+            <h2>All Jobs</h2>
+            <div class="filter-tabs">
+                <div class="filter-tab active" onclick="filterJobs('all')">All (10)</div>
+                <div class="filter-tab" onclick="filterJobs('excellent')">Excellent (3)</div>
+                <div class="filter-tab" onclick="filterJobs('good')">Good (3)</div>
+                <div class="filter-tab" onclick="filterJobs('moderate')">Moderate (1)</div>
+                <div class="filter-tab" onclick="filterJobs('poor')">Poor (3)</div>
+            </div>
+            <div id="jobsList">
+    
+                <div class="job-card excellent" data-level="excellent">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Software Engineer, AVP</div>
+                            <div class="job-company">🏢 NatWest Group</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge excellent">90%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> Candidate's broad and strong technical skill set, desired role, and location perfectly align with the generic Software Engineer job description. While 2 years of experience might be on the lower end for an AVP title, the job explicitly mentions career advancement, making it a good growth opportunity.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Excellent skill coverage for a generic Software Engineer role, including multiple languages, frameworks, and domains (web, backend, data, DevOps).</li><li>Direct match for desired role ('Software Engineer') and location ('Bengaluru').</li><li>The AVP title and explicit mention of 'advance your career' align well with the candidate's career goals for growth.</li><li>Experience in key areas like AWS, Docker, microservices, and system design is highly relevant for robust solution engineering.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>2 years of experience might be slightly less than typical for an AVP level in some organizations, though not necessarily disqualifying for a strong candidate.</li><li>The job description is highly generic, providing few specific technical requirements, which means the candidate will need to emphasize their broad applicability.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card excellent" data-level="excellent">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Software Engineer (India)</div>
+                            <div class="job-company">🏢 Cartesia</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge excellent">88%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> The candidate's 2 years of experience, particularly in Machine Learning (TensorFlow, PyTorch) and Python, strongly aligns with Cartesia's mission to build next-generation AI and pioneer model architectures. The job title and location are perfect matches, with significant growth potential.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Strong skills match in Machine Learning (TensorFlow, PyTorch, Data Science) with the job's AI focus.</li><li>Direct alignment with desired 'Software Engineer' and 'ML Engineer' roles.</li><li>Perfect location match in Bengaluru.</li><li>High career growth potential working on cutting-edge, pioneering AI technology.</li><li>Candidate's Python proficiency is highly relevant for AI/ML roles.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Job description lacks specific programming language requirements, though Python is highly probable.</li><li>2 years of experience might be on the lower end for 'pioneering model architectures,' but still viable for a startup general SE role.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card excellent" data-level="excellent">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Software Tools Engineer</div>
+                            <div class="job-company">🏢 ARM</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge excellent">82%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> The candidate's strong general software engineering skills, particularly in Python, Java, C++, and system design, are highly relevant for a Software Tools Engineer role. The location is a perfect match, and ARM offers significant career growth opportunities in a core technology area. While domain-specific knowledge in CPU/system architecture verification might need to be acquired, the candidate's foundational technical abilities are a solid fit.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Strong general software engineering skills (Python, Java, C++, System Design, DevOps) are highly relevant for tooling.</li><li>Excellent location match in Bengaluru.</li><li>Reputable company (ARM) offers strong career growth opportunities in a foundational technology domain.</li><li>2 years of experience is suitable for an entry-to-mid level Software Tools Engineer role.</li><li>Desired role 'Software Engineer' aligns well with 'Software Tools Engineer' title.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Candidate lacks explicit experience in CPU/system architecture or hardware verification domain, which is central to the job.</li><li>Some of the candidate's listed skills (e.g., extensive ML/Data Science frameworks, many frontend frameworks) might not be directly utilized in this specific tools engineering role.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card good" data-level="good">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Software Engineer 3</div>
+                            <div class="job-company">🏢 Adobe</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge good">75%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> The candidate's broad and strong technical skills (Python, JS, Java, web frameworks, cloud, ML) align very well with a general software engineering role. The location and desired role are a perfect match, offering excellent growth at Adobe. However, 2 years of experience is likely a stretch for a 'Software Engineer 3' (P30) position at Adobe, which typically requires more seniority.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Strong and diverse technical skill set relevant to general software engineering roles.</li><li>Desired roles (Software Engineer, Backend, Full Stack) perfectly align with the job's nature.</li><li>Location (Bengaluru) is a perfect match for the candidate's preferences.</li><li>Excellent career growth opportunities at a reputable company like Adobe.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Candidate's 2 years of experience is likely below the typical requirement for a 'Software Engineer 3' (P30) at Adobe.</li><li>The generic job description doesn't specify particular technologies, so exact skill alignment beyond general SE is unknown.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card good" data-level="good">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Software Development Engineer</div>
+                            <div class="job-company">🏢 Siemens</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge good">75%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> The candidate's desired role and location perfectly align with the job. While the job description is vague on specific technical skills for EDA, the candidate's broad skill set includes languages potentially relevant to the domain, such as C++ and Java, and their experience level likely fits. The primary uncertainty lies in the specialized EDA domain versus the candidate's highlighted web/ML experience.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Excellent match on desired role ('Software Engineer' vs. 'Software Development Engineer').</li><li>Perfect location match (Bengaluru, Karnataka).</li><li>Siemens is a reputable company, offering good career growth potential.</li><li>Candidate's 2 years of experience is a good fit for an SDE role.</li><li>Candidate possesses a very broad skill set including C++ and Java, which are often used in Electronic Design Automation (EDA).</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>The job description is highly vague on specific technical skills, making a precise skill match difficult.</li><li>The specialized domain of Electronic Design Automation (EDA) may not directly align with the candidate's highlighted experience in Web Development, ML, and Data Science.</li><li>Potential lack of specific domain knowledge in chip, board, and system design.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card good" data-level="good">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Sr. SW Engineer - Streaming Apps</div>
+                            <div class="job-company">🏢 Roku</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge good">60%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> The candidate's extensive and relevant technical skills across web, backend, and system design, along with their desired roles and perfect location match, align well with the streaming domain. However, 2 years of experience is significantly below the typical requirement for a 'Sr. Software Engineer' role, posing a major challenge for direct qualification.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Broad and relevant technical skills covering web, backend, and system design (Python, Java, JS, Node, Django, React, AWS, Docker, Microservices, System Design).</li><li>Strong alignment with 'Software Engineer' role and the domain of 'Streaming Apps'.</li><li>Perfect location match in Bengaluru, a desired city for the candidate.</li><li>Good career growth potential at Roku, a major player in the streaming industry.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Significant experience gap: 2 years of experience is typically insufficient for a 'Sr. Software Engineer' role, which usually requires 5+ years.</li><li>Job description is vague on specific technologies, making it hard to assess the depth of skill match required for a senior position.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card moderate" data-level="moderate">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Senior Software Engineer (Java, Spring Boot)</div>
+                            <div class="job-company">🏢 Okta, Inc.</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge moderate">55%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> Candidate possesses the core Java and Spring Boot skills, aligns with the role, and is in the correct location. However, their 2 years of experience is significantly below the typical requirements for a Senior Software Engineer role.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Candidate has direct experience with Java and Spring Boot, which are core requirements.</li><li>Excellent location match in Bengaluru, a desired city for the candidate.</li><li>Desired role (Software Engineer, Backend Developer, Java Developer) aligns well with the job title.</li><li>Okta is a reputable company offering strong career growth opportunities, aligning with the candidate's goals.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Candidate's 2 years of experience is typically insufficient for a 'Senior Software Engineer' position, which usually requires 4-8+ years.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card poor" data-level="poor">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Build & Integration- Lead Engineer, Senior</div>
+                            <div class="job-company">🏢 Qualcomm</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge poor">35%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> While the candidate possesses a strong and diverse technical skill set (including DevOps relevant to 'Build & Integration'), and the location is a perfect match with high growth potential, the 'Lead Engineer, Senior' title strongly suggests a significant experience mismatch for someone with only 2 years of experience. This critical gap makes it a weak match despite other positives.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Candidate possesses a very broad and relevant technical skill set (Python, Java, C++, DevOps, System Design) suitable for a general Software Engineer role at a major tech company.</li><li>Candidate's interest and experience in DevOps, microservices, and system design align with the 'Build & Integration' aspect of the role.</li><li>Excellent location match (Bengaluru, Karnataka) for the candidate's desired locations.</li><li>Qualcomm is a leading technology company offering high potential for career growth and learning.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Significant experience mismatch: 'Lead Engineer, Senior' typically requires 5-10+ years of experience, while the candidate has only 2 years.</li><li>The job description is generic, making it difficult to fully assess specific technical skill requirements beyond general software engineering.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card poor" data-level="poor">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Staff Software Engineer (Backend)</div>
+                            <div class="job-company">🏢 Moody's</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge poor">35%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> While the candidate has strong technical skills, backend focus, and location alignment, their 2 years of experience is significantly below the typical requirements for a 'Staff Software Engineer' role, which usually demands 8-15+ years.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Excellent technical skills match with common backend stacks (Python, Java, Node.js, Django, Spring Boot)</li><li>Strong alignment with backend development, API development, and microservices domains mentioned in candidate's summary</li><li>Experience with ML frameworks (TensorFlow, PyTorch) aligns with the job's mention of 'advancing AI'</li><li>Perfect location match for Bengaluru, Karnataka</li><li>Desired roles (Software Engineer, Backend Developer) align with the job's focus</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>The candidate's 2 years of experience is far too junior for a 'Staff Software Engineer' position.</li><li>The title implies a senior individual contributor role that is a significant mismatch for current experience level.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+                <div class="job-card poor" data-level="poor">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">Staff Software Engineer(MLOps)</div>
+                            <div class="job-company">🏢 Toast</div>
+                            <div class="job-location">📍 Bengaluru, Karnataka • Google Jobs</div>
+                        </div>
+                        <div class="match-badge poor">25%</div>
+                    </div>
+                    
+                    <div class="job-reasoning">
+                        <strong>Why this match:</strong> While the candidate has foundational skills in ML and DevOps relevant to MLOps, and the location aligns perfectly, the major mismatch is the experience level. A 'Staff Software Engineer' role typically requires 5-10+ years of experience, significantly more than the candidate's 2 years.
+                    </div>
+                    
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <h4>✓ Pros</h4>
+                            <ul>
+                                <li>Candidate has foundational skills in Machine Learning (TensorFlow, Scikit-learn) and DevOps (AWS, Docker, Microservices), aligning with MLOps.</li><li>The MLOps domain aligns well with the candidate's desired roles (ML Engineer, DevOps Engineer, Software Engineer).</li><li>Location (Bengaluru) is a perfect match for the candidate's preferences.</li><li>MLOps is a high-growth and in-demand field, offering excellent career development opportunities.</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <h4>✗ Cons</h4>
+                            <ul>
+                                <li>Significant experience mismatch: Candidate has 2 years of experience, while 'Staff Software Engineer' roles typically require a much higher level of seniority (5-10+ years).</li><li>The candidate's summary describes 'familiarity' with ML, which might not meet the depth expected for a Staff-level MLOps role.</li><li>The job description is sparse, making a detailed technical skill comparison beyond the title difficult.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="job-actions">
+                        <a href="N/A" target="_blank" class="btn btn-primary">Apply Now</a>
+                        <button class="btn btn-secondary" onclick="copyLink('N/A')">Copy Link</button>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Rating Distribution Chart
+        new Chart(document.getElementById('ratingChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Excellent (80+)', 'Good (60-79)', 'Moderate (40-59)', 'Poor (<40)'],
+                datasets: [{
+                    data: [3, 3, 1, 3],
+                    backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        
+        // Source Distribution Chart
+        new Chart(document.getElementById('sourceChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Google Jobs"],
+                datasets: [{
+                    label: 'Jobs',
+                    data: [10],
+                    backgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        // Top Skills Chart
+        new Chart(document.getElementById('skillsChart'), {
+            type: 'horizontalBar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Mentions',
+                    data: [],
+                    backgroundColor: '#764ba2'
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        // Score Distribution
+        const scores = [90, 88, 82, 75, 75, 60, 55, 35, 35, 25];
+        const scoreBuckets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        scores.forEach(score => {
+            const bucket = Math.floor(score / 10);
+            scoreBuckets[bucket]++;
+        });
+        
+        new Chart(document.getElementById('scoreChart'), {
+            type: 'line',
+            data: {
+                labels: ['0-9', '10-19', '20-29', '30-39', '40-49', '50-59', '60-69', '70-79', '80-89', '90-100'],
+                datasets: [{
+                    label: 'Jobs',
+                    data: scoreBuckets,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        // Filter jobs
+        function filterJobs(level) {
+            const cards = document.querySelectorAll('.job-card');
+            const tabs = document.querySelectorAll('.filter-tab');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            cards.forEach(card => {
+                if (level === 'all' || card.dataset.level === level) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // Copy link
+        function copyLink(link) {
+            navigator.clipboard.writeText(link);
+            alert('Link copied to clipboard!');
+        }
+    </script>
+</body>
+</html>
+    
