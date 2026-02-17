@@ -1,5 +1,6 @@
 # Job-Hunt-Agentic-AI
-An intelligent AI agent that finds, matches, and applies to jobs across major Indian job portals.Built with Google's Agent Development Kit (ADK), this multi-phase agent automates your job search from discovery to application.🎯 What It Does
+An intelligent AI agent that finds, matches, and applies to jobs across major Indian job portals.Built with Google's Agent Development Kit (ADK), 
+this multi-phase agent automates your job search from discovery to application.🎯 What It Does
 Searches jobs from Naukri, Indeed India, and Google Jobs simultaneously
 Scores each job against your profile using AI (0-100 match score)
 Ranks jobs by relevance with pros/cons analysis
